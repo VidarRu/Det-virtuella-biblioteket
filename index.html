@@ -50,7 +50,7 @@
   }
 
   /* ----------------------------------------------- dialogrutan (frågor) */
-  #dialog {
+  #dialog, #admin-nyckel {
     position: fixed; left: 50%; bottom: 24px;
     width: min(460px, calc(100vw - 32px)); box-sizing: border-box;
     padding: 16px 20px 16px; text-align: center;
@@ -60,7 +60,7 @@
     transform: translateX(-50%);
     display: none;
   }
-  #dialog.syns { display: block; }
+  #dialog.syns, #admin-nyckel.syns { display: block; }
   #dialog h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
   #dialog p { margin: 0 0 8px; text-align: left; }
   #dialog p.under { text-align: center; color: var(--text-mjuk); }
@@ -311,6 +311,38 @@
   #meddelande.syns { display: flex; }
   #meddelande .huvud { font-size: 17px; font-weight: 800; }
   #meddelande .under { font-size: 14px; font-weight: 700; color: var(--text-mjuk); }
+  /* ------------------------------------------- adminläget (?admin) */
+  body.admin #hjalpknapp { display: none; }
+  #admin {
+    position: fixed; left: 16px; top: 16px;
+    width: 340px; box-sizing: border-box; padding: 14px 16px 12px;
+    background: var(--ruta); border: 2px solid var(--kant); border-radius: 18px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 4px 0 var(--kant), 0 14px 34px var(--skugga);
+  }
+  #admin[hidden] { display: none; }
+  #admin h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+  #admin .rad { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  #admin .dialogknapp { padding: 5px 12px; font-size: 15px; }
+  #admin .dialogknapp.vald { background: #efe2cf; border-color: var(--accent); }
+  #admin .dialogknapp:disabled { opacity: 0.5; cursor: default; }
+  #admin p { margin: 4px 0 0; font-size: 14px; color: var(--text-mjuk); }
+  #admin-etikett {
+    position: fixed; z-index: 5; pointer-events: none;
+    padding: 4px 10px; border-radius: 10px;
+    background: var(--papper); border: 2px solid var(--kant);
+    font-size: 14px; font-weight: 700; white-space: nowrap;
+  }
+  #admin-etikett[hidden] { display: none; }
+  #admin-nyckel h2 { margin: 0 0 4px; font-size: 19px; font-weight: 800; }
+  #admin-nyckel p { margin: 0 0 8px; text-align: left; }
+  #admin-nyckel a { color: var(--fokus); font-weight: 700; }
+  #admin-nyckel label { display: block; text-align: left; font-weight: 800; margin-top: 4px; }
+  #admin-nyckel input {
+    width: 100%; box-sizing: border-box; margin-top: 4px; padding: 7px 10px;
+    border: 2px solid var(--kant); border-radius: 10px; font: inherit; background: #fff;
+  }
+  #admin-nyckel .knappar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -344,6 +376,11 @@
 <div id="grattis" role="dialog" aria-modal="true" aria-labelledby="grattis-rubrik"></div>
 
 <button id="hjalpknapp" type="button" aria-label="Visa instruktionerna" title="Visa instruktionerna (H)">?</button>
+
+<!-- Adminläget, bara med ?admin i adressen -->
+<div id="admin" aria-label="Ändra kartan" hidden></div>
+<div id="admin-etikett" aria-hidden="true" hidden></div>
+<div id="admin-nyckel" role="dialog" aria-labelledby="admin-nyckel-rubrik"></div>
 
 <script type="importmap">
 { "imports": { "three": "./vendor/three.module.js" } }
