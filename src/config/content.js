@@ -571,6 +571,82 @@ export const BOKJAKT = {
 };
 
 // =====================================================================
+//  ADMINLÄGET – personalen flyttar möbler och hyllor själva
+// =====================================================================
+//
+//  Öppnas med ?admin i adressen, på en dator med mus. Det man ändrar
+//  sparas direkt i kartfilerna i bibliotekets repo på GitHub, och
+//  besökarna ser ändringen när sidan har byggts om, efter någon minut.
+//
+//  repo: var kartfilerna ligger, "ägare/namn" på GitHub
+//  gren: vilken gren sidan visas från (oftast "main")
+//  mapp: mappen med kartfilerna i repot
+export const ADMIN = {
+  repo: "VidarRu/Det-virtuella-biblioteket",
+  gren: "main",
+  mapp: "src/data",
+
+  rubrik:       "Ändra kartan",
+  plan:         "Plan {plan}",
+  hjalp:        "Klicka på en möbel eller hylla för att lyfta den. Dra i golvet för att flytta kartan. Mushjulet zoomar.",
+  hjalpLyft:    "Vrid med ← → eller mushjulet. Klicka för att ställa ner. Esc lägger tillbaka.",
+  angra:        "Ångra",
+  spara:        "Spara",
+  sparaAntal:   "Spara ({antal})",
+  avsluta:      "Avsluta",
+  klickaFlytta: "klicka för att flytta",
+  hylla:        "Hylla",
+  hyllaI:       "Hylla, {zon}",
+  tragI:        "Boktråg, {zon}",
+  lyfter:       "Lyfter {namn} …",
+  stallerNer:   "Ställer ner …",
+
+  // När något inte får stå där man vill ställa det
+  hinderVagg:     "Här kan den inte stå, den krockar med en vägg.",
+  hinderUtanfor:  "Här kan den inte stå, den hamnar utanför golvet.",
+  hinderSak:      "Här kan den inte stå, den krockar med {namn}.",
+  hinderPlatta:   "Här kan den inte stå, den står på plattan vid trappan eller hissen.",
+  hinderInfo:     "Här kan den inte stå, den står på en i-platta.",
+
+  // Om vägvisningen inte längre hittar fram
+  vagStoppRubrik: "Vägvisningen hittar inte fram",
+  vagStoppUnder:  "Nu kommer man inte fram till {platser}. Gångar och dörrar måste vara så breda att man kan gå där.",
+  flerPlatser:    "{antal} platser till",
+  flyttaTillbaka: "Flytta tillbaka",
+  stallAnda:      "Låt den stå",
+
+  // Nyckeln för att spara
+  nyckelRubrik:  "Nyckel för att spara",
+  nyckelRader: [
+    "Kartan sparas på GitHub. Första gången behöver du klistra in en nyckel som får ändra i bibliotekets repo.",
+    "Nyckeln sparas bara i den här webbläsaren."
+  ],
+  nyckelLank:    "Så skapar du en nyckel",
+  nyckelUrl:     "https://github.com/settings/personal-access-tokens/new",
+  nyckelEtikett: "Nyckel",
+  nyckelSpara:   "Spara kartan",
+  avbryt:        "Avbryt",
+
+  sparar:        "Sparar kartan …",
+  sparat:        "Sparat! Besökarna ser ändringen inom några minuter.",
+  ingetAttSpara: "Du har inte ändrat något än.",
+  felNyckel:     "Nyckeln fungerar inte. Kontrollera att den får ändra innehåll i repot och inte har gått ut.",
+  felHittas:     "Hittar inte kartfilen på GitHub. Stämmer repot och grenen i ADMIN i content.js?",
+  felKrock:      "Någon annan har just ändrat kartan. Ladda om sidan och gör om ändringen.",
+  felNat:        "Det gick inte att nå GitHub. Kontrollera internetanslutningen och försök igen.",
+  felAnnat:      "Det gick inte att spara: {fel}",
+
+  osparatRubrik: "Du har ändringar som inte är sparade",
+  osparatUnder:  "Vill du sluta ändå? Då försvinner ändringarna.",
+  slutaAnda:     "Sluta ändå",
+  fortsatt:      "Fortsätt ändra",
+
+  // Står i historiken på GitHub för varje sparning
+  commit:        "Personalen flyttade {saker} på plan {plan}",
+  commitFler:    "{antal} saker"
+};
+
+// =====================================================================
 //  TEMA – världens färger. Hämtade ur fotona i material/foton, och
 //  sedan dämpade till en lugn palett: beige, brunt och mörkrött.
 // =====================================================================
@@ -648,6 +724,12 @@ export const TEMA = {
   senap:         "#b9874a",
   mint:          "#b8ab8c",
   rosa:          "#b07a6e",
+
+  // Adminläget: ramen runt det man pekar på, och plattan under det man
+  // bär (grön där det får stå, röd där det inte får det).
+  adminMarkering: "#8a6232",
+  adminLedig:     "#7d9a6e",
+  adminUpptagen:  "#a4473b",
 
   // Bokryggarna dras slumpvis ur den här listan
   bocker: ["#7a3b33", "#8c5a3c", "#a8845c", "#5b4130", "#c8ad86",

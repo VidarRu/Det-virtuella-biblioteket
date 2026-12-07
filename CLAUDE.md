@@ -99,7 +99,7 @@ alltid i `src/mobler.js` och `src/former.js` först.
 | --- | --- |
 | `src/data/layout.json`, `layout_plan1.json` | All geometri per våning: väggar, dörrar, hyllor, möbler, zoner, infopunkter, trappor och hiss, startplats |
 | `src/data/omgivning.json` | Kvarteret runt huset: gator, torg, gräs, parkeringar, grannhus och träd, och var allt tonar bort |
-| `src/config/content.js` | Alla texter, platser och färger: `SIDA`, `KARTOR`, `OMGIVNING`, `PLATSER`, `OPPETTIDER`, `KONTAKT`, `INFOPUNKTER`, `RUTOR`, `BEHOV`, `MOBIL`, `MINISPEL`, `BOKJAKT`, `TEMA` |
+| `src/config/content.js` | Alla texter, platser och färger: `SIDA`, `KARTOR`, `OMGIVNING`, `PLATSER`, `OPPETTIDER`, `KONTAKT`, `INFOPUNKTER`, `RUTOR`, `BEHOV`, `MOBIL`, `MINISPEL`, `BOKJAKT`, `ADMIN`, `TEMA` |
 | `src/vyer.js` | Fasta kameravyer för granskning (`?vy=oversikt`, `?vy=salen` …) |
 | `src/varld.js`, `mobler.js`, `bocker.js`, `former.js` | Bygger 3D-världen ur kartfilen |
 | `src/omgivning.js` | Det som finns runt huset: stenlagd sockel och kvarteret ur `omgivning.json`, som tonar bort långt bort. Går inte att gå på |
@@ -108,6 +108,7 @@ alltid i `src/mobler.js` och `src/former.js` först.
 | `src/vagvisning.js` | Gula prickar och vägsökning, även mellan våningar |
 | `src/mobilmeny.js`, `firande.js` | Mobilläget |
 | `src/behovshjul.js` | Hjulet vid entrén |
+| `src/admin.js`, `github.js` | Adminläget (`?admin`): personalen flyttar möbler och hyllor och sparar kartfilen på GitHub |
 
 En plats måste finnas både i `PLATSER` i `content.js` och som zon i rätt
 kartfil, med samma `id`. `plan: 1` i `PLATSER` betyder att platsen ligger
@@ -146,6 +147,28 @@ på plan 1.
   det har försvunnit helt i bakgrundens gråvita färg (`TEMA.bakgrund`).
 - Utgå från en satellitbild. Kolla kompassen: kartan i appen kan vara
   vriden. Håll grannhusen låga och några meter från huset.
+
+### Adminläget
+
+- `?admin` i adressen öppnar adminläget, på en dator med mus. Personalen
+  klickar på en möbel eller hylla för att lyfta den, vrider den med ← →
+  eller mushjulet och klickar för att ställa ner den. Esc lägger
+  tillbaka, Ctrl+Z ångrar. Dra i golvet flyttar kartan, hjulet zoomar.
+- Bara hyllor och lösa möbler går att flytta. Trappor, hiss, pelare,
+  nödutgångar, scen, pentry och tavlor hör till huset (`BYGGNAD` i
+  `src/admin.js`). Väggar och dörrar går aldrig att flytta.
+- En möbel får inte stå i en vägg, i en annan möbel, utanför golvet, på
+  en trapplatta eller en i-platta. Efter varje flytt kollas att
+  vägvisningen fortfarande hittar fram till alla platser den hittade till
+  förut. Annars får man frågan om möbeln ska flyttas tillbaka.
+- Spara skickar ändringen direkt till repot på GitHub (`ADMIN.repo`,
+  `ADMIN.gren`). Bara raderna för de flyttade sakerna ändras, så att
+  kartfilens uppställning står kvar. Det krävs en nyckel (fine-grained
+  token med rätt att ändra innehåll i repot) som sparas i webbläsaren.
+- `window.spel.admin` gör det möjligt att granska adminläget:
+  `lyftId(id)`, `flyttaTill(x, z)`, `vrid(medurs)`, `stallNer()`,
+  `angra()`, `osparade`. `window.spel.skarmpunkt(x, y, z)` ger var en
+  punkt syns på skärmen, för att peka med riktig mus.
 
 ## Önskemål som gäller överallt
 
@@ -229,7 +252,8 @@ Det här är det som byts ut när motorn används för ett annat bibliotek:
   söder och Biostaden i sydost.
 - Allt innehåll i `src/config/content.js`: namn, adress, öppettider,
   platser, färger (`TEMA`, även gräs, träd, himmel och solljus), valen i `BEHOV`, var spelen startar
-  (`RUTOR.spelPlats`, eller `null` för inga spel).
+  (`RUTOR.spelPlats`, eller `null` för inga spel), och vilket repo
+  adminläget sparar i (`ADMIN.repo` och `ADMIN.gren`).
 - Vyerna i `src/vyer.js`, som har Västerviks koordinater.
 - Titeln i `index.html`. Sidan byter själv till `SIDA.titel` när den
   laddas, men titeln i filen syns innan dess.

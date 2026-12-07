@@ -15,7 +15,7 @@ import { skapaEfterbehandling } from "./efterbehandling.js";
 import { byggFigur, stegaFigur, animeraFigur, animeraFirande, FIGUR_HOJD } from "./figur.js";
 import { skapaHinder, arFri, flytta, paGolv, FIGUR_RADIE } from "./kollision.js";
 import { VYER } from "./vyer.js";
-import { PLATSER, SIDA, TEMA, INFOPUNKTER, MINISPEL, BOKJAKT, RUTOR, BEHOV, MOBIL, KARTOR, OMGIVNING } from "./config/content.js";
+import { PLATSER, SIDA, TEMA, INFOPUNKTER, MINISPEL, BOKJAKT, RUTOR, BEHOV, MOBIL, KARTOR, OMGIVNING, ADMIN } from "./config/content.js";
 import { sammanfogaPlatser, byggZoner, iZon } from "./zoner.js";
 import { byggRutnat, hittaVag, byggPrickar, vaglangd } from "./vagvisning.js";
 import { meddela, doljMeddelande, fyllI, visaInfokort,
@@ -157,8 +157,13 @@ if (fastVy?.plan) figur.visible = false;
 // avsnittet om mobilen langre ner. ?lage=mobil eller ?lage=dator i
 // adressen valjer sjalv.
 const lageIAdressen = new URLSearchParams(location.search).get("lage");
-const mobilLage = !fastVy && (lageIAdressen ? lageIAdressen === "mobil"
+// ?admin i adressen oppnar adminlaget, dar personalen flyttar mobler och
+// hyllor, se admin.js. Det ar till for en dator med mus.
+const adminLage = !fastVy && new URLSearchParams(location.search).has("admin");
+let admin = null;
+const mobilLage = !fastVy && !adminLage && (lageIAdressen ? lageIAdressen === "mobil"
   : window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+if (adminLage) figur.visible = false;
 if (mobilLage) document.body.classList.add("mobil");
 
 const platser = vaningar.flatMap(v => v.platser);
@@ -196,6 +201,7 @@ const tillbakaTillSpelet = () => duk.focus({ preventScroll: true });
 const iGrattis = () => document.getElementById("grattis").contains(document.activeElement);
 
 function tangent(e, ned) {
+  if (adminLage) return;
   if (ned && e.code === "Escape") { slutaVisa(); stangInfo(); return; }
   if (ned && e.code === "Space" && infoOppen) { e.preventDefault(); stangInfo(); return; }
   if (ned && (e.code === "KeyH" || e.key === "?") && !iGrattis()) { visaInstruktion(); return; }
@@ -412,13 +418,14 @@ function bubblaUnder(e) {
 }
 duk.addEventListener("click", e => {
   // Pa mobilen ligger menyn dar infokortet skulle ha hamnat.
-  if (mobilLage) return;
+  if (mobilLage || adminLage) return;
   const id = bubblaUnder(e);
   if (!id || dialog.stoppar) return;
   infoFraga?.stang();
   oppnaInfo(id);
 });
 duk.addEventListener("pointermove", e => {
+  if (adminLage) return;
   duk.style.cursor = bubblaUnder(e) ? "pointer" : "";
 });
 
@@ -950,6 +957,7 @@ let friVy = null;           // valfri kamera, bara for granskningen
 let nedtill = 0;            // pixlar som rutan nedtill tacker, utjamnat
 
 function placeraKamera(forsta) {
+  if (admin && !friVy) { admin.placeraKamera(kamera); return; }
   const vy = friVy || fastVy;
   if (vy) {
     kamera.position.set(...vy.position);
@@ -1044,7 +1052,9 @@ function slinga(nu) {
   const tid = nu / 1000;
   matFart((nu - forra) / 1000);
   forra = nu;
-  if (mobilLage && !byter) {
+  if (admin) {
+    admin.stega(dt);
+  } else if (mobilLage && !byter) {
     stegaMobil(dt);
     V.skjutdorrar.stega(tillstand.x, tillstand.z, dt);
   } else if (!fastVy && !byter) {
@@ -1066,15 +1076,58 @@ function slinga(nu) {
   requestAnimationFrame(slinga);
 }
 
+// ------------------------------------------------------------ adminlaget
+//
+// Personalen flyttar mobler och hyllor och sparar kartan pa GitHub. En
+// vaning byggs om fran borjan varje gang nagot flyttas.
+
+/** Bygger om en vaning ur dess kartfil, som kan ha andrats. */
+async function byggOmVaning(plan) {
+  const i = vaningar.findIndex(v => v.plan === plan);
+  const gammal = vaningar[i];
+  const ny = await byggVaning(gammal.layout);
+  vaningar[i] = ny;
+  if (V === gammal) {
+    scen.remove(gammal.grupp);
+    V = ny;
+    scen.add(V.grupp);
+  }
+  // Formerna slapps. Materialen delas av alla vaningar och behalls.
+  gammal.grupp.traverse(n => n.geometry?.dispose());
+  return ny;
+}
+
+/** Visar en annan vaning, utan figur och overtoning. */
+function visaVaning(plan) {
+  const ny = vaningFor(plan);
+  if (!ny || ny === V) return;
+  scen.remove(V.grupp);
+  V = ny;
+  scen.add(V.grupp);
+}
+
+if (adminLage) {
+  const { startaAdmin } = await import("./admin.js");
+  admin = startaAdmin({
+    scen, kamera, duk, dialog, meddela, TEMA, TEXT: ADMIN,
+    get V() { return V; },
+    vaningFor,
+    planer: vaningar.map(v => v.plan),
+    visaVaning,
+    byggOm: byggOmVaning,
+    kartfil: plan => KARTOR[layouter.findIndex(l => (l.meta?.plan ?? 0) === plan)]
+  });
+}
+
 placeraKamera(true);
 rita();
 requestAnimationFrame(slinga);
 
-// Instruktionen forsta gangen. Inte i granskningens fasta vyer.
+// Instruktionen forsta gangen. Inte i granskningens fasta vyer eller i adminlaget.
 let sedd = false;
 try { sedd = localStorage.getItem(SEDD) === "1"; } catch { /* visas varje gang */ }
 if (mobilLage) mobilMeny();
-else if (!sedd && !fastVy) visaInstruktion();
+else if (!sedd && !fastVy && !adminLage) visaInstruktion();
 
 // --------------------------------------------------------- krok for tester
 // Verifieringen behover kunna styra figuren utan tangentbord och lasa av
@@ -1082,6 +1135,14 @@ else if (!sedd && !fastVy) visaInstruktion();
 
 window.spel = {
   get layout() { return V.layout; },
+  /** Adminlaget, om sidan oppnades med ?admin. */
+  get admin() { return admin; },
+  /** Var en punkt i varlden syns pa skarmen, i pixlar. */
+  skarmpunkt(x, y, z) {
+    const v = new THREE.Vector3(x, y, z).project(kamera);
+    const r = duk.getBoundingClientRect();
+    return { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height };
+  },
   get hinder() { return V.hinder; },
   get plan() { return V.plan; },
   tillstand,

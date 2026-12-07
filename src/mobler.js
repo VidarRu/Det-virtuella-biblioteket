@@ -29,34 +29,33 @@ function placera(f, bygg) {
 // ------------------------------------------------------------- disken
 
 function disk(f, t) {
-  const g = new THREE.Group();
-  const m = mitt(f);
-  // Vit stomme, en bjorkskiva som sticker ut lite och en liten skarm.
-  g.add(rundLada(f.x + 0.05, f.z + 0.05, f.bredd - 0.1, f.djup - 0.1, f.hojd - 0.06, 0,
-                 mat(t.hylla), 0.06));
-  g.add(rundLada(f.x, f.z, f.bredd, f.djup, 0.07, f.hojd - 0.07, mat(t.bjork), 0.03));
-  for (const dx of [-0.55, 0.55]) {
-    g.add(rundLadaMitt(m.x + dx, m.z + 0.05, 0.5, 0.05, 0.34, f.hojd + 0.12, mat(t.automat), 0.02));
-    g.add(rundLadaMitt(m.x + dx, m.z + 0.02, 0.44, 0.01, 0.28, f.hojd + 0.15, lysande(t.skarm, 0.6), 0.004));
-    g.add(cylinder(m.x + dx, m.z + 0.08, 0.025, 0.14, f.hojd, mat(t.automat), 8));
-  }
-  return g;
+  return placera(f, (bredd, djup) => {
+    const g = new THREE.Group();
+    // Vit stomme, en bjorkskiva som sticker ut lite och tva sma skarmar.
+    g.add(rundLadaMitt(0, 0, bredd - 0.1, djup - 0.1, f.hojd - 0.06, 0, mat(t.hylla), 0.06));
+    g.add(rundLadaMitt(0, 0, bredd, djup, 0.07, f.hojd - 0.07, mat(t.bjork), 0.03));
+    for (const dx of [-0.55, 0.55]) {
+      g.add(rundLadaMitt(dx, 0.05, 0.5, 0.05, 0.34, f.hojd + 0.12, mat(t.automat), 0.02));
+      g.add(rundLadaMitt(dx, 0.02, 0.44, 0.01, 0.28, f.hojd + 0.15, lysande(t.skarm, 0.6), 0.004));
+      g.add(cylinder(dx, 0.08, 0.025, 0.14, f.hojd, mat(t.automat), 8));
+    }
+    return g;
+  });
 }
 
 /** Informationsdisken pa plan 1: en mindre disk med en enda skarm. */
 function infodisk(f, t) {
-  const g = new THREE.Group();
-  const m = mitt(f);
-  g.add(rundLada(f.x + 0.05, f.z + 0.05, f.bredd - 0.1, f.djup - 0.1, f.hojd - 0.06, 0,
-                 mat(t.hylla), 0.06));
-  g.add(rundLada(f.x, f.z, f.bredd, f.djup, 0.07, f.hojd - 0.07, mat(t.bjork), 0.03));
-  // En senapsgul rand runt disken, sa att den syns pa avstand.
-  g.add(rundLada(f.x + 0.04, f.z + 0.04, f.bredd - 0.08, f.djup - 0.08, 0.12, f.hojd - 0.3,
-                 mat(t.senap), 0.04));
-  g.add(rundLadaMitt(m.x, m.z, 0.5, 0.05, 0.34, f.hojd + 0.12, mat(t.automat), 0.02));
-  g.add(rundLadaMitt(m.x, m.z + 0.03, 0.44, 0.01, 0.28, f.hojd + 0.15, lysande(t.skarm, 0.6), 0.004));
-  g.add(cylinder(m.x, m.z - 0.04, 0.025, 0.14, f.hojd, mat(t.automat), 8));
-  return g;
+  return placera(f, (bredd, djup) => {
+    const g = new THREE.Group();
+    g.add(rundLadaMitt(0, 0, bredd - 0.1, djup - 0.1, f.hojd - 0.06, 0, mat(t.hylla), 0.06));
+    g.add(rundLadaMitt(0, 0, bredd, djup, 0.07, f.hojd - 0.07, mat(t.bjork), 0.03));
+    // En senapsgul rand runt disken, sa att den syns pa avstand.
+    g.add(rundLadaMitt(0, 0, bredd - 0.08, djup - 0.08, 0.12, f.hojd - 0.3, mat(t.senap), 0.04));
+    g.add(rundLadaMitt(0, 0, 0.5, 0.05, 0.34, f.hojd + 0.12, mat(t.automat), 0.02));
+    g.add(rundLadaMitt(0, 0.03, 0.44, 0.01, 0.28, f.hojd + 0.15, lysande(t.skarm, 0.6), 0.004));
+    g.add(cylinder(0, -0.04, 0.025, 0.14, f.hojd, mat(t.automat), 8));
+    return g;
+  });
 }
 
 /**
@@ -211,7 +210,7 @@ function sittmobel(f, t, alla, index) {
 function stol(f, t) {
   const g = new THREE.Group();
   const sits = 0.45;
-  const farg = mat(SITTFARGER(t)[sittIndex++ % 3]);
+  const farg = mat(SITTFARGER(t)[fargIndex(f) % 3]);
   const ben = mat(t.hylla);
   for (const [dx, dz] of [[0.05, 0.05], [f.bredd - 0.05, 0.05], [0.05, f.djup - 0.05], [f.bredd - 0.05, f.djup - 0.05]]) {
     g.add(cylinder(f.x + dx, f.z + dz, 0.02, sits - 0.04, 0, ben, 8));
@@ -794,7 +793,14 @@ export function pendellampa(x, z, t, hojd = 2.35) {
 
 // ---------------------------------------------------------------- urval
 
+// Sittmoblerna far fargerna i tur och ordning. Varje mobel behaller sin
+// farg nar varlden byggs om, till exempel nar den flyttas i adminlaget.
 let sittIndex = 0;
+const sittFarg = new Map();
+function fargIndex(f) {
+  if (!sittFarg.has(f.id)) sittFarg.set(f.id, sittIndex++);
+  return sittFarg.get(f.id);
+}
 
 export function byggMobel(f, t, alla) {
   switch (f.typ) {
@@ -803,7 +809,7 @@ export function byggMobel(f, t, alla) {
     case "datorbord": return datorbord(f, t);
     case "automat": return automat(f, t);
     case "soffa":
-    case "fatolj": return sittmobel(f, t, alla, sittIndex++);
+    case "fatolj": return sittmobel(f, t, alla, fargIndex(f));
     case "bord": return bord(f, t);
     case "stol": return stol(f, t);
     case "studiebas": return studiebas(f, t);
