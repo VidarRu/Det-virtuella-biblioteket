@@ -157,7 +157,7 @@
 
     { "id": "h12", "zon": "smabarn",       "typ": "trag", "x":  0.30, "z": 16.40, "bredd": 0.70, "djup": 2.20, "hojd": 0.55 },
 
-    { "id": "h07", "zon": "barnavdelning",   "x":  3.60, "z": 21.90, "bredd": 0.40, "djup": 3.40, "hojd": 1.80 },
+    { "id": "h07", "zon": "barnavdelning",   "x": 17.50, "z": 27.95, "bredd": 0.40, "djup": 3.40, "hojd": 1.80 },
     { "id": "h08", "zon": "barnavdelning",   "x":  3.60, "z": 25.40, "bredd": 0.40, "djup": 3.40, "hojd": 1.80 },
     { "id": "h09", "zon": "barnavdelning",   "x":  3.60, "z": 28.90, "bredd": 0.40, "djup": 3.40, "hojd": 1.80 },
 
